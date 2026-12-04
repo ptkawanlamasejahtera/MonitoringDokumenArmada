@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3a8c">
 <title>Monitoring Dokumen Armada</title>
 <style>
 :root{--bg:#e8eff9;--cd:#fff;--tx:#17263f;--mu:#5d6b82;--bd:#e1e8f3;--pri:#1655c9;--navy:#14336b;--ex:#fde0e0;--exc:#c0262d;--wa:#fff3c4;--wac:#7a5b00;--ok:#dcf5e4;--okc:#17692f;--na:#eef1f6}
@@ -79,7 +80,8 @@ tbody tr:hover td.c.ok,tbody tr:hover td.c.na{background:#eef4ff}
 #toast{top:auto;bottom:26px}
 .mc textarea{width:100%;padding:9px 10px;border:1px solid #d3deef;border-radius:8px;background:#fff;color:var(--tx);font:inherit;resize:vertical}
 .nt{font-size:11px;font-style:italic;opacity:.85;max-width:200px;margin:2px auto 0;overflow:hidden;text-overflow:ellipsis}
-.ro #b4,.ro #sitesw,.ro .he,.ro .sck,.ro #bajukan,.ro #selc,.ro button[onclick="openA()"]{display:none}
+.ro #b4,.ro #sitesw,.ro .he,.ro .sck,.ro #bajukan,.ro #selc{display:none}
+.nocan button[onclick="openA()"]{display:none}
 .mc select:disabled,.mc input:disabled,.mc textarea:disabled{background:#f1f4f9;color:var(--tx);opacity:1}
 #ml{flex-wrap:wrap}
 .sbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -99,6 +101,22 @@ td.fo{padding:2px 6px}
 .eye:hover{color:#1d63d6!important}
 .sbl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:#14336b}
 .sbl select{min-width:340px;max-width:100%;height:42px;border:1.5px solid #14336b;border-radius:10px;font-weight:600;padding:0 12px}
+@media(max-width:700px){
+html{-webkit-text-size-adjust:100%}
+header{padding:10px 12px;gap:8px}header h1{font-size:16px;flex:1 1 100%}header .tb{padding:7px 10px;font-size:13px}
+#hb{flex-wrap:wrap;margin:0;gap:6px}#up{border-left:0;padding-left:0;flex:1 1 100%;font-size:12px}
+main{padding:10px}
+.bar{padding:10px;gap:8px}.bar label{flex:1 1 140px}.bar input,.bar select{width:100%;min-width:0}.sr,.sr input{width:100%}
+.sbl{width:100%}.sbl select{min-width:0;width:100%}#sitesw{max-width:100%}
+.inf{font-size:12px}
+input,select,textarea{font-size:16px}
+.mc{padding:16px;max-height:92vh}.mc.wide{max-width:100%}
+.k{gap:8px}.k b{font-size:22px}
+.w{max-height:calc(100vh - 200px);-webkit-overflow-scrolling:touch}
+th,td{padding:5px 8px}
+#toast{max-width:92vw;font-size:13px;bottom:14px}
+.stb span{margin-left:4px}
+}
 </style></head><body>
 <div id="lg" class="ov"><div class="mc"><h3>Monitoring Dokumen Armada</h3><p class="mu">Silakan login untuk melanjutkan.</p>
 <label>Username<input id="lu" autocomplete="username"></label>
@@ -148,10 +166,10 @@ td.fo{padding:2px 6px}
 <label>Ketik kode armada untuk konfirmasi<input id="dk" autocomplete="off"></label>
 <div class="bt2"><button class="g" onclick="closeDel()">Batal</button><button style="background:#c0262d" onclick="doDel()">Hapus</button></div></div></div>
 <div id="mpf" class="ov" hidden><div class="mc wide" id="pfc"></div></div>
-<div id="mus" class="ov" hidden><div class="mc"><h3>User per site</h3><p class="mu">User ini hanya bisa mengakses data pada site yang dipilih. Hak akses menentukan boleh atau tidaknya mengunggah dan mengubah dokumen.</p>
+<div id="mus" class="ov" hidden><div class="mc"><h3>User per site</h3><p class="mu">User ini hanya bisa mengakses data pada site yang dipilih. Hak akses menentukan boleh atau tidaknya mengunggah dokumen dan menambah armada.</p>
 <label>Username<input id="uu" autocomplete="off"></label>
 <label>Password<input id="up2" type="password" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah"></label>
-<label>Hak akses<select id="uh"><option value="upload">Boleh upload dan ubah dokumen</option><option value="lihat">Hanya lihat</option></select></label>
+<label>Hak akses<select id="uh"><option value="upload">Boleh upload dokumen dan tambah armada</option><option value="lihat">Hanya lihat</option></select></label>
 <label>Site yang boleh dilihat</label><div id="usl"></div>
 <label class="ck" style="margin-top:10px"><input type="checkbox" id="ua"> Akun aktif</label>
 <div class="bt2"><button class="g" onclick="closeU()">Batal</button><button onclick="saveU()">Simpan</button></div></div></div>
@@ -184,16 +202,22 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 function tab(x){if(ROLE&&ROLE!='admin'&&x=='u')x='t';$('#st').hidden=x!='t';$('#sd').hidden=x!='d';$('#sk').hidden=x!='k';$('#su').hidden=x!='u';['b1','b2','b3','b4'].forEach((b,i)=>$('#'+b).className='tb'+('tdku'[i]==x?' act':''));$('#hb').hidden=x!='t'}
 function doLogin(){LSITE=$('#ls').value;USR=$('#lu').value.trim();PIN=$('#lp').value;if(!USR||!PIN){$('#le').textContent='Isi username dan password.';return}$('#le').textContent='Memeriksa…';load(false)}
 function logout(k){SHOWN=false;if($('#lp').type!='password')togPw();SITE='';LSITE='';ALLROWS=[];ROLE='';CAN=false;ASITES=['*'];USERS=[];SEL.clear();PENG=[];document.body.classList.remove('ro');sessionStorage.clear();USR=PIN='';ROWS=[];sig='';$('#tb').innerHTML='';$('#sd').innerHTML='';$('#lp').value='';if(!k)$('#lu').value='';$('#le').textContent='';$('#up').innerHTML='';closeM();$('#fp').hidden=true;$('#lg').hidden=false;setTimeout(()=>$('#lu').focus(),50)}
+// Jalur komunikasi ke Apps Script: fetch (CORS) lebih dulu, lalu JSONP sebagai cadangan, masing-masing dengan batas waktu.
+const NETERR=()=>navigator.onLine===false?'Perangkat sedang offline. Periksa sinyal atau WiFi, lalu coba lagi.':'Gagal terhubung ke server. Periksa sinyal atau WiFi, matikan mode hemat data atau pemblokir iklan untuk situs ini, lalu coba lagi. Jika dibuka dari dalam aplikasi lain (WhatsApp, Instagram), buka lewat Chrome atau Safari.';
+function apiRaw(q,cb){let done=false,tm=null;const fin=x=>{if(done)return;done=true;clearTimeout(tm);cb(x)};tm=setTimeout(()=>fin(null),30000);
+const viaJsonp=()=>{if(done)return;const n='j'+Date.now()+Math.floor(Math.random()*1e5),s=document.createElement('script');window[n]=x=>{s.remove();delete window[n];fin(x)};s.onerror=()=>{s.remove();delete window[n];fin(null)};s.src=SCRIPT_URL+'?'+q+'&callback='+n;document.body.appendChild(s)};
+if(!window.fetch){viaJsonp();return}
+fetch(SCRIPT_URL+'?'+q,{redirect:'follow'}).then(r=>r.text()).then(t=>{let x=null;try{x=JSON.parse(t)}catch(e){}if(x)fin(x);else viaJsonp()}).catch(viaJsonp)}
 function load(q){
 if(!USR||!PIN){$('#lg').hidden=false;return}
-if(busy)return;busy=true;const cb='cb'+Date.now(),s=document.createElement('script');
-window[cb]=r=>{busy=false;s.remove();delete window[cb];
+if(busy)return;busy=true;
+apiRaw('action=list&user='+encodeURIComponent(USR)+'&pin='+encodeURIComponent(PIN),r=>{busy=false;
+if(!r){if(!q)$('#le').textContent=NETERR();return}
 if(r.error){logout(1);$('#le').textContent=r.error;return}
-ROLE=r.role||'admin';CAN=ROLE=='admin'||!!r.edit;document.body.classList.toggle('ro',ROLE!='admin');['b4','sitesw'].forEach(i=>{const e=$('#'+i);if(e)e.style.display=ROLE=='admin'?'':'none'});if(!SHOWN){tab('t');SHOWN=true}$('#lg').hidden=true;$('#up').innerHTML='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>'+USR+' · diperbarui '+new Date().toLocaleTimeString('id-ID')+(r.ver?' · script '+r.ver:' · script lama');
+ROLE=r.role||'admin';CAN=ROLE=='admin'||!!r.edit;document.body.classList.toggle('ro',ROLE!='admin');document.body.classList.toggle('nocan',!CAN);['b4','sitesw'].forEach(i=>{const e=$('#'+i);if(e)e.style.display=ROLE=='admin'?'':'none'});if(!SHOWN){tab('t');SHOWN=true}$('#lg').hidden=true;$('#up').innerHTML='<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>'+USR+' · diperbarui '+new Date().toLocaleTimeString('id-ID')+(r.ver?' · script '+r.ver:' · script lama');
 if(q&&Date.now()<hold)return;
-ASITES=r.sites||['*'];USERS=r.users||[];PENG=r.pe||[];const g=JSON.stringify([r.rows,r.hist,r.users,r.sites]);if(g==sig)return;sig=g;setRows(r.rows);HIST=r.hist||[];render()};
-s.onerror=()=>{busy=false;s.remove();if(!q)$('#le').textContent='Gagal terhubung ke Apps Script.'};
-s.src=SCRIPT_URL+'?action=list&user='+encodeURIComponent(USR)+'&pin='+encodeURIComponent(PIN)+'&callback='+cb;document.body.appendChild(s)}
+ASITES=r.sites||['*'];USERS=r.users||[];PENG=r.pe||[];const g=JSON.stringify([r.rows,r.hist,r.users,r.sites]);if(g==sig)return;sig=g;setRows(r.rows);HIST=r.hist||[];render()});
+}
 setInterval(()=>{if(!document.hidden&&$('#mo').hidden&&Date.now()>=hold)load(true)},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
 function render(){
@@ -234,10 +258,10 @@ const mv=ev=>{W[idx]=Math.max(40,w0+ev.clientX-x0);applyW()};
 const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);try{localStorage.setItem('cw',JSON.stringify(W))}catch(e){}};
 document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)}
 function rzReset(){W=null;try{localStorage.removeItem('cw')}catch(e){}renderT()}
-function openA(){['as','ak','ap','at','ay'].forEach(i=>$('#'+i).value='');$('#aal').value=LSITE||'NDC Jababeka';const ss=SS();$('#dls').innerHTML=ss.map(x=>'<option value="'+EH(x)+'">').join('');$('#as').value=SITE||ss[0]||'';ALLD.forEach(i=>$('#ad'+i).value='');$('#af').value='';$('#avp').innerHTML='';$('#ma').hidden=false}
+function openA(){['as','ak','ap','at','ay'].forEach(i=>$('#'+i).value='');$('#aal').value=LSITE||'NDC Jababeka';$('#aal').readOnly=ROLE!='admin';const ss=SS();$('#dls').innerHTML=ss.map(x=>'<option value="'+EH(x)+'">').join('');$('#as').value=SITE||ss[0]||'';ALLD.forEach(i=>$('#ad'+i).value='');$('#af').value='';$('#avp').innerHTML='';$('#ma').hidden=false}
 function closeA(){$('#ma').hidden=true}
 const fd=v=>v?(+v.slice(8)+' '+MN[+v.slice(5,7)-1]+' '+v.slice(0,4)):'';
-async function addA(){if(ROLE!='admin')return;
+async function addA(){if(!CAN)return;
 const site=$('#as').value.trim(),k=$('#ak').value.trim().toUpperCase(),p=$('#ap').value.trim().toUpperCase().replace(/\s+/g,''),t=$('#at').value.trim().toUpperCase();
 if(!k||!p||!t)return alert('Kode armada, No polisi, dan Tipe wajib diisi.');
 const ty=$('#ay').value.trim();if(ty&&!(/^\d{4}$/.test(ty)&&+ty>=1980&&+ty<=new Date().getFullYear()+1))return alert('Tahun armada harus 4 angka, misalnya 2022.');
@@ -249,8 +273,7 @@ const nr={y:ty,n:site,g:$('#aal').value.trim()||'NDC Jababeka',k,p,t,d:[...d,'']
 fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify(pl)}).then(r=>r.json()).then(x=>{hold=0;if(x.error){const i=ROWS.indexOf(nr);if(i>-1)ROWS.splice(i,1);render();toast('⚠️ Gagal menambah: '+x.error,'warn',9000);sig='';load(true);return}if(x.link)nr.f=x.link;sig='';render();toast('✅ Berhasil ditambahkan: '+k,'ok',4000)})
 .catch(()=>setTimeout(()=>confirmSave(rows=>rows.some(x=>String(x.k).toUpperCase()==k&&x.n==site),'Berhasil ditambahkan: '+k),800))}
 let tt;function toast(m,t,ms){const e=$('#toast');e.className='t-'+(t||'info');e.textContent=m;e.style.display='block';clearTimeout(tt);if(ms!==0)tt=setTimeout(()=>e.style.display='none',ms||4000)}
-function jp(cb){const n='v'+Date.now(),s=document.createElement('script');window[n]=x=>{s.remove();delete window[n];cb(x)};s.onerror=()=>{s.remove();cb(null)};
-s.src=SCRIPT_URL+'?action=list&user='+encodeURIComponent(USR)+'&pin='+encodeURIComponent(PIN)+'&callback='+n;document.body.appendChild(s)}
+function jp(cb){apiRaw('action=list&user='+encodeURIComponent(USR)+'&pin='+encodeURIComponent(PIN),cb)}
 function confirmSave(check,msg,n){n=n||0;jp(x=>{
 if(x&&x.rows&&check(x.rows)){hold=0;setRows(x.rows);HIST=x.hist||HIST;sig=JSON.stringify([x.rows,x.hist]);render();toast('✅ '+msg,'ok',5000);return}
 if(n>=28){hold=0;toast('⚠️ Perubahan belum terkonfirmasi di Sheet. Cek koneksi atau deployment Apps Script, lalu coba lagi.','warn',9000);return}
@@ -261,7 +284,7 @@ try{const bm=await createImageBitmap(f),sc=Math.min(1,1600/Math.max(bm.width,bm.
 const bl=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
 if(bl&&bl.size<f.size)return new File([bl],f.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'})}catch(e){}
 return f}
-function api(q,cb){const n='a'+Date.now(),s=document.createElement('script');window[n]=x=>{s.remove();delete window[n];cb(x)};s.onerror=()=>{s.remove();cb({error:'Gagal terhubung ke Apps Script.'})};s.src=SCRIPT_URL+'?'+q+'&callback='+n;document.body.appendChild(s)}
+function api(q,cb){apiRaw(q,x=>cb(x||{error:NETERR()}))}
 function fpShow(){$('#fp').hidden=false;$('#fm2').textContent='';$('#lu').focus()}
 function fpSend(){const u=$('#lu').value.trim();if(!u){$('#fm2').textContent='Isi username di atas dulu.';return}
 $('#fm2').textContent='Mengirim kode…';api('action=forgot&user='+encodeURIComponent(u),x=>{if(x.error){$('#fm2').textContent=x.error;return}$('#fm2').textContent=x.msg;$('#fs2').hidden=false;$('#fc').focus()})}
@@ -339,13 +362,14 @@ const r=ROWS[ri];if(!r)return;PRI=ri;const c={ex:0,w7:0,wa:0,ok:0,na:0},dd=x=>{c
 const rows=DORD.map(i=>{const d=DOCS[i],x=r.d[i],z=st(x),u=r.l[i],ok=u&&u!='#';if(i<5)c[z.k]++;
 return`<tr><td><b>${d}</b></td><td class="${z.k=='ok'||z.k=='na'?'':z.k}">${z.d?fmt(z.d):'–'}</td><td>${z.d?(z.n<0?'lewat '+(-z.n)+' hari':z.n+' hari lagi'):'–'}</td><td>${i==5?'<span class="mu">Lampiran</span>':STP(r.s[i],x)}</td><td style="white-space:normal">${NT(r,i)?EH(NT(r,i)):'–'}</td><td>${ok?'<a class="di" href="'+u+'" target="_blank" rel="noopener" title="Buka dokumen">'+DI+'</a>':'<span class="mu">Belum ada</span>'}</td><td><button class="g" onclick="profDoc(${ri},${i})">${CAN?'Ubah':'Buka'}</button></td></tr>`}).join('');
 const H=HIST.filter(h=>h.k==r.k&&h.n==r.n).sort((a,b)=>b.w.localeCompare(a.w));
-$('#pfc').innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px"><div style="width:280px;max-width:100%;flex:none">${PHOTO(r)}</div><div style="flex:1;min-width:220px"><h3 style="font-size:24px">${EH(r.k)}</h3><div class="mu" style="margin-bottom:10px">${EH(r.p)} · ${EH(r.t)} · ${EH(r.n)}</div><div class="mu" style="margin-bottom:10px;font-size:12px">Site: <b>${EH(r.g||'–')}</b></div><div class="mu" style="margin-bottom:10px;font-size:12px">Tahun armada: ${ROLE=='admin'?'<input id="pty" inputmode="numeric" maxlength="4" value="'+EH(r.y||'')+'" placeholder="mis. 2022" style="width:90px;padding:4px 8px"> <button class="g" style="padding:4px 10px" onclick="saveTahun()">Simpan</button>':'<b>'+EH(r.y||'–')+'</b>'}</div>${CAN?'<button class="g" onclick="document.getElementById(\'pfu\').click()">'+(r.f?'Ganti foto armada':'Upload foto armada')+'</button><input type="file" id="pfu" hidden accept="image/*" onchange="upPhoto(this)">':''}</div></div>
+$('#pfc').innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:14px"><div style="width:280px;max-width:100%;flex:none">${PHOTO(r)}</div><div style="flex:1;min-width:220px"><h3 style="font-size:24px">${EH(r.k)}</h3><div class="mu" style="margin-bottom:10px">${EH(r.p)} · ${EH(r.t)} · ${EH(r.n)}</div><div class="mu" style="margin-bottom:10px;font-size:12px">Site: <b>${EH(r.g||'–')}</b></div><div class="mu" style="margin-bottom:10px;font-size:12px">Tahun armada: ${ROLE=='admin'?'<input id="pty" inputmode="numeric" maxlength="4" value="'+EH(r.y||'')+'" placeholder="mis. 2022" style="width:90px;padding:4px 8px"> <button class="g" style="padding:4px 10px" onclick="saveTahun()">Simpan</button>':'<b>'+EH(r.y||'–')+'</b>'}</div>${ROLE=='admin'?PINDAH_HTML(r):''}${CAN?'<button class="g" onclick="document.getElementById(\'pfu\').click()">'+(r.f?'Ganti foto armada':'Upload foto armada')+'</button><input type="file" id="pfu" hidden accept="image/*" onchange="upPhoto(this)">':''}</div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><span class="n ex">${c.ex} Expired</span><span class="n w7">${c.w7} ≤ 7 hari</span><span class="n wa">${c.wa} 8–30 hari</span><span class="n ok">${c.ok} Berlaku</span><span class="n na">${c.na} Belum ada data</span></div>
 <div style="overflow:auto"><table><tr><th>Dokumen</th><th>Berlaku s/d</th><th>Sisa</th><th>Status</th><th>Catatan</th><th>File</th><th></th></tr>${rows}</table></div>
 <h3 style="font-size:14px;margin:16px 0 6px">Riwayat perpanjangan</h3>`+(H.length?`<div style="overflow:auto;max-height:200px"><table><tr><th>Waktu</th><th>Dokumen</th><th>Expired lama</th><th>Expired baru</th><th>Selisih</th><th>Status</th></tr>${H.map(x=>`<tr><td>${dd(x.w.slice(0,10))} ${x.w.slice(11,16)}</td><td>${x.d}</td><td>${dd(x.o)}</td><td>${dd(x.nw)}</td><td>${x.s>0?x.s+' hari sebelum expired':x.s==0?'Tepat di hari expired':'Terlambat '+(-x.s)+' hari'}</td><td><span class="n ${x.st=='Tepat Waktu'?'ok':'ex'}">${x.st}</span></td></tr>`).join('')}</table></div>`:'<p class="mu">Belum ada riwayat perpanjangan.</p>')+
 `<div class="bt2">${ROLE=='admin'?'<button class="g" style="margin-right:auto;color:#c0262d;border-color:#f3c0c0" onclick="profDel('+ri+')">Hapus armada</button>':''}<button onclick="closeProf()">Tutup</button></div>`;
 $('#mpf').hidden=false}
 let PRI=-1;
+const PINDAH_HTML=r=>{const ss=[...new Set([...LOGIN_SITES,r.g].filter(Boolean))];return'<details style="margin:0 0 10px"><summary class="mu" style="cursor:pointer;font-size:12px">Pindah site armada</summary><div style="display:grid;gap:6px;margin-top:6px;max-width:380px"><label style="font-size:12px">Site (kolom A)<select id="pms">'+ss.map(x=>'<option'+(x==r.g?' selected':'')+'>'+EH(x)+'</option>').join('')+'</select></label><label style="font-size:12px">Alokasi Site (kolom B)<input id="pma" list="dlp" maxlength="80" value="'+EH(r.n||'')+'"></label><datalist id="dlp">'+ALOK_ALL().map(x=>'<option value="'+EH(x)+'">').join('')+'</datalist><button type="button" onclick="pindahSite()">Pindahkan armada</button><span class="mu" style="font-size:11px">Dokumen, foto, status, catatan, dan riwayat perpanjangan ikut berpindah.</span></div></details>'};
 const THUMB=r=>{const u=r.f,id=u&&u!='#'&&gid(u);
 if(id)return'<img class="th" loading="lazy" src="https://drive.google.com/thumbnail?id='+id+'&sz=w160" alt="Foto '+EH(r.k)+'" onerror="this.outerHTML=\'<span class=nfp>Foto error</span>\'">';
 return u=='#'?'<span class="nfp up">Mengunggah…</span>':'<span class="nfp">Belum ada foto</span>'};
@@ -368,6 +392,15 @@ if(v==old)return;r.y=v;toast('Menyimpan…','info',0);hold=Date.now()+30000;
 fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({user:USR,pin:PIN,action:'tahun',site:r.n,kode:r.k,tahun:v})}).then(x=>x.json()).then(x=>{hold=0;
 if(x.error){r.y=old;toast('⚠️ '+x.error,'warn',8000);return}sig='';render();toast('✅ Tahun armada '+r.k+' tersimpan','ok',4000)})
 .catch(()=>{hold=0;r.y=old;toast('⚠️ Gagal terhubung. Tahun belum tersimpan.','warn',8000)})}
+function pindahSite(){if(ROLE!='admin')return;const r=ROWS[PRI],ns=$('#pms').value.trim(),na=$('#pma').value.trim();
+if(!ns||!na)return alert('Isi Site dan Alokasi Site tujuan.');
+if(ns==r.g&&na==r.n)return alert('Site dan Alokasi Site tujuan sama dengan yang sekarang.');
+if(!confirm('Pindahkan armada '+r.k+' dari '+(r.g||'-')+' / '+(r.n||'-')+' ke '+ns+' / '+na+'?\nDokumen, foto, status, catatan, dan riwayatnya ikut berpindah.'))return;
+const ok0={g:r.g,n:r.n};toast('Memindahkan armada…','info',0);hold=Date.now()+30000;
+fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({user:USR,pin:PIN,action:'pindah',site:ok0.n,kode:r.k,gsite:ns,alok:na})}).then(x=>x.json()).then(x=>{hold=0;
+if(x.error){toast('⚠️ '+x.error,'warn',9000);return}
+r.g=ns;r.n=na;closeProf();sig='';setRows(ALLROWS);render();toast('✅ Armada '+r.k+' dipindahkan ke '+ns+' / '+na,'ok',6000)})
+.catch(()=>{hold=0;toast('⚠️ Gagal terhubung. Muat ulang untuk memastikan lokasi armada.','warn',9000);sig='';load(true)})}
 function goFoto(){$('#ffo').value='no';tab('t');renderT()}
 function pva(i){const f=i.files[0],v=$('#avp');if(!f){v.innerHTML='';return}
 if(f.size>10*1024*1024){alert('File maksimal 10 MB.');i.value='';v.innerHTML='';return}
@@ -375,7 +408,7 @@ v.innerHTML='<img src="'+URL.createObjectURL(f)+'" alt="Foto armada" style="widt
 function renderU(){const e=$('#su');if(ROLE!='admin'){e.innerHTML='';return}
 e.innerHTML=`<div class="cd"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;flex-wrap:wrap"><h2 style="margin:0">Master User (akses per site)</h2><button onclick="openU()">+ Tambah user</button></div>
 <p class="mu" style="margin:0 0 10px">Akun di sini hanya bisa mengakses site yang diizinkan, dan hanya admin yang bisa menambah atau menghapus user. Akun admin tidak ditampilkan di daftar ini.</p>
-<table><tr><th>Username</th><th>Site yang boleh diakses</th><th>Hak akses</th><th>Status</th><th>Aksi</th></tr>${USERS.map((u,i)=>`<tr><td><b>${EH(u.u)}</b></td><td style="white-space:normal">${u.s.includes('*')?'Semua site':u.s.map(EH).join(', ')}</td><td>${u.w=='lihat'?'Hanya lihat':'Boleh upload'}</td><td><span class="n ${u.a?'ok':'ex'}">${u.a?'Aktif':'Nonaktif'}</span></td><td><button class="g" onclick="openU(${i})">Ubah</button> <button class="g" style="color:#c0262d" onclick="delU(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="mu">Belum ada user.</td></tr>'}</table></div>`}
+<table><tr><th>Username</th><th>Site yang boleh diakses</th><th>Hak akses</th><th>Status</th><th>Aksi</th></tr>${USERS.map((u,i)=>`<tr><td><b>${EH(u.u)}</b></td><td style="white-space:normal">${u.s.includes('*')?'Semua site':u.s.map(EH).join(', ')}</td><td>${u.w=='lihat'?'Hanya lihat':'Boleh upload dan tambah armada'}</td><td><span class="n ${u.a?'ok':'ex'}">${u.a?'Aktif':'Nonaktif'}</span></td><td><button class="g" onclick="openU(${i})">Ubah</button> <button class="g" style="color:#c0262d" onclick="delU(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5" class="mu">Belum ada user.</td></tr>'}</table></div>`}
 function openU(i){EU=i==null?null:USERS[i];$('#uu').value=EU?EU.u:'';$('#uu').disabled=!!EU;$('#up2').value='';$('#ua').checked=EU?EU.a:true;$('#uh').value=EU?EU.w:'upload';
 const sel=EU?EU.s:[],chk=x=>'<label class="ck"><input type="checkbox" value="'+EH(x)+'"'+(sel.includes(x)?' checked':'')+'> '+EH(x)+'</label>';
 $('#usl').innerHTML='<label class="ck"><input type="checkbox" value="*"'+(sel.includes('*')?' checked':'')+'> Semua site</label><div class="mu" style="margin-top:6px">Site</div>'+LOGIN_SITES.map(chk).join('')+'<div class="mu" style="margin-top:6px">Alokasi Site</div>'+ALOK_ALL().map(chk).join('');
