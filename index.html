@@ -203,11 +203,15 @@ function tab(x){if(ROLE&&ROLE!='admin'&&x=='u')x='t';$('#st').hidden=x!='t';$('#
 function doLogin(){LSITE=$('#ls').value;USR=$('#lu').value.trim();PIN=$('#lp').value;if(!USR||!PIN){$('#le').textContent='Isi username dan password.';return}$('#le').textContent='Memeriksa…';load(false)}
 function logout(k){SHOWN=false;if($('#lp').type!='password')togPw();SITE='';LSITE='';ALLROWS=[];ROLE='';CAN=false;ASITES=['*'];USERS=[];SEL.clear();PENG=[];document.body.classList.remove('ro');sessionStorage.clear();USR=PIN='';ROWS=[];sig='';$('#tb').innerHTML='';$('#sd').innerHTML='';$('#lp').value='';if(!k)$('#lu').value='';$('#le').textContent='';$('#up').innerHTML='';closeM();$('#fp').hidden=true;$('#lg').hidden=false;setTimeout(()=>$('#lu').focus(),50)}
 // Jalur komunikasi ke Apps Script: fetch (CORS) lebih dulu, lalu JSONP sebagai cadangan, masing-masing dengan batas waktu.
-const NETERR=()=>navigator.onLine===false?'Perangkat sedang offline. Periksa sinyal atau WiFi, lalu coba lagi.':'Gagal terhubung ke server. Periksa sinyal atau WiFi, matikan mode hemat data atau pemblokir iklan untuk situs ini, lalu coba lagi. Jika dibuka dari dalam aplikasi lain (WhatsApp, Instagram), buka lewat Chrome atau Safari.';
-function apiRaw(q,cb){let done=false,tm=null;const fin=x=>{if(done)return;done=true;clearTimeout(tm);cb(x)};tm=setTimeout(()=>fin(null),30000);
-const viaJsonp=()=>{if(done)return;const n='j'+Date.now()+Math.floor(Math.random()*1e5),s=document.createElement('script');window[n]=x=>{s.remove();delete window[n];fin(x)};s.onerror=()=>{s.remove();delete window[n];fin(null)};s.src=SCRIPT_URL+'?'+q+'&callback='+n;document.body.appendChild(s)};
+// Jalur komunikasi ke Apps Script: fetch (CORS) lebih dulu, lalu JSONP sebagai cadangan, masing-masing dengan batas waktu.
+// Jika server membalas selain JSON (misalnya halaman error Apps Script), isinya disimpan di LASTERR agar penyebabnya terlihat.
+let LASTERR='';
+const NETERR=()=>LASTERR?('Server Apps Script membalas dengan kesalahan: '+LASTERR+' — Kirim pesan ini ke admin aplikasi.'):(navigator.onLine===false?'Perangkat sedang offline. Periksa sinyal atau WiFi, lalu coba lagi.':'Gagal terhubung ke server. Periksa sinyal atau WiFi, matikan mode hemat data atau pemblokir iklan untuk situs ini, lalu coba lagi. Jika dibuka dari dalam aplikasi lain (WhatsApp, Instagram), buka lewat Chrome atau Safari. Jika tetap gagal, kemungkinan alamat Apps Script belum benar atau belum di-deploy.');
+function apiRaw(q,cb){let done=false,tm=null;LASTERR='';const fin=x=>{if(done)return;done=true;clearTimeout(tm);cb(x)};tm=setTimeout(()=>fin(null),30000);
+const viaJsonp=()=>{if(done)return;const n='j'+Date.now()+Math.floor(Math.random()*1e5),s=document.createElement('script');window[n]=x=>{s.remove();delete window[n];LASTERR='';fin(x)};s.onerror=()=>{s.remove();delete window[n];fin(null)};s.src=SCRIPT_URL+'?'+q+'&callback='+n;document.body.appendChild(s)};
 if(!window.fetch){viaJsonp();return}
-fetch(SCRIPT_URL+'?'+q,{redirect:'follow'}).then(r=>r.text()).then(t=>{let x=null;try{x=JSON.parse(t)}catch(e){}if(x)fin(x);else viaJsonp()}).catch(viaJsonp)}
+fetch(SCRIPT_URL+'?'+q,{redirect:'follow'}).then(r=>r.text().then(t=>({st:r.status,t}))).then(o=>{let x=null;try{x=JSON.parse(o.t)}catch(e){}if(x)return fin(x);
+LASTERR='[HTTP '+o.st+'] '+String(o.t||'').replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,240);viaJsonp()}).catch(viaJsonp)}
 function load(q){
 if(!USR||!PIN){$('#lg').hidden=false;return}
 if(busy)return;busy=true;
